@@ -27,7 +27,10 @@ class ProductController extends Controller
     public function index(): Response
     {
         $products = Product::query()
-            ->with(['category:id,name', 'images' => fn ($query) => $query->where('is_primary', true)])
+            ->with([
+                'category' => fn ($query) => $query->withTrashed(),
+                'images' => fn ($query) => $query->where('is_primary', true),
+            ])
             ->orderByDesc('created_at')
             ->get()
             ->map(fn (Product $product): array => $this->listPayload($product));
@@ -73,7 +76,10 @@ class ProductController extends Controller
      */
     public function show(Product $product): Response
     {
-        $product->load(['category:id,name', 'images' => fn ($query) => $query->orderBy('sort_order')]);
+        $product->load([
+            'category' => fn ($query) => $query->withTrashed(),
+            'images' => fn ($query) => $query->orderBy('sort_order'),
+        ]);
 
         return Inertia::render('admin/products/Show', [
             'product' => $this->detailPayload($product),
@@ -85,11 +91,14 @@ class ProductController extends Controller
      */
     public function edit(Product $product): Response
     {
-        $product->load(['category:id,name', 'images' => fn ($query) => $query->orderBy('sort_order')]);
+        $product->load([
+            'category' => fn ($query) => $query->withTrashed(),
+            'images' => fn ($query) => $query->orderBy('sort_order'),
+        ]);
 
         return Inertia::render('admin/products/Edit', [
             'product' => $this->detailPayload($product),
-            'categories' => $this->categoryOptions(),
+            'categories' => $this->categoryOptions($product->category_id),
         ]);
     }
 
@@ -130,17 +139,30 @@ class ProductController extends Controller
     }
 
     /**
-     * @return list<array{id: int, name: string}>
+     * @return list<array{id: int, name: string, is_deleted: bool}>
      */
-    private function categoryOptions(): array
+    private function categoryOptions(?int $includeCategoryId = null): array
     {
-        return Category::query()
+        $categories = Category::query()
             ->orderBy('sort_order')
             ->orderBy('name')
-            ->get(['id', 'name'])
+            ->get(['id', 'name']);
+
+        if ($includeCategoryId !== null && ! $categories->contains('id', $includeCategoryId)) {
+            $deletedCategory = Category::withTrashed()->find($includeCategoryId);
+
+            if ($deletedCategory !== null) {
+                $categories->push($deletedCategory);
+            }
+        }
+
+        return $categories
             ->map(fn (Category $category): array => [
                 'id' => $category->id,
-                'name' => $category->name,
+                'name' => $category->trashed()
+                    ? "{$category->name} (Deleted)"
+                    : $category->name,
+                'is_deleted' => $category->trashed(),
             ])
             ->all();
     }
@@ -183,10 +205,7 @@ class ProductController extends Controller
             'id' => $product->id,
             'name' => $product->name,
             'slug' => $product->slug,
-            'category' => [
-                'id' => $product->category->id,
-                'name' => $product->category->name,
-            ],
+            'category' => $this->categoryPayload($product),
             'price' => (float) $product->price,
             'compare_at_price' => $product->compare_at_price !== null
                 ? (float) $product->compare_at_price
@@ -224,10 +243,7 @@ class ProductController extends Controller
             'is_featured' => $product->is_featured,
             'is_active' => $product->is_active,
             'sold_count' => $product->sold_count,
-            'category' => [
-                'id' => $product->category->id,
-                'name' => $product->category->name,
-            ],
+            'category' => $this->categoryPayload($product),
             'image' => $this->productImageService->resolveUrl($primaryImage?->image_path),
             'images' => $product->images
                 ->map(fn (ProductImage $image): array => $this->productImageService->formPayload($image))
@@ -235,6 +251,28 @@ class ProductController extends Controller
                 ->all(),
             'created_at' => $product->created_at?->toIso8601String() ?? '',
             'updated_at' => $product->updated_at?->toIso8601String() ?? '',
+        ];
+    }
+
+    /**
+     * @return array{id: int, name: string, is_deleted: bool}
+     */
+    private function categoryPayload(Product $product): array
+    {
+        $category = $product->category;
+
+        if ($category === null) {
+            return [
+                'id' => $product->category_id,
+                'name' => 'Deleted category',
+                'is_deleted' => true,
+            ];
+        }
+
+        return [
+            'id' => $category->id,
+            'name' => $category->name,
+            'is_deleted' => $category->trashed(),
         ];
     }
 }

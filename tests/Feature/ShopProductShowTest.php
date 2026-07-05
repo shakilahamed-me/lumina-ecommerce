@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use Database\Seeders\DatabaseSeeder;
@@ -56,6 +57,23 @@ test('product show page returns not found for inactive product', function () {
 
     $this->get(route('shop.products.show', 'wireless-noise-cancelling-headphones'))
         ->assertNotFound();
+});
+
+test('product show page handles soft deleted category', function () {
+    $category = Category::factory()->create(['name' => 'Archived Category']);
+    $product = Product::factory()->create([
+        'category_id' => $category->id,
+        'is_active' => true,
+    ]);
+
+    $category->delete();
+
+    $this->get(route('shop.products.show', $product->slug))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('product.category', '')
+            ->where('product.categoryHref', route('shop.index'))
+        );
 });
 
 test('product show page resolves uploaded image paths to storage urls', function () {

@@ -104,7 +104,14 @@ defineOptions({
                                 </div>
                             </td>
                             <td class="px-4 py-3">
-                                {{ product.category.name }}
+                                <span>{{ product.category.name }}</span>
+                                <Badge
+                                    v-if="product.category.is_deleted"
+                                    variant="secondary"
+                                    class="ml-2"
+                                >
+                                    Deleted
+                                </Badge>
                             </td>
                             <td class="px-4 py-3">
                                 <div>{{ formatTaka(product.price) }}</div>
