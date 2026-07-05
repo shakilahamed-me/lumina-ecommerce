@@ -8,6 +8,8 @@ import { useShopUi } from '@/composables/shop/useShopUi';
 import type { ShopCheckoutConfig } from '@/types/shop';
 import shop from '@/routes/shop';
 
+type PaymentMethod = 'cod' | 'sslcommerz';
+
 const { districts, deliveryCharges } = defineProps<{
     districts: string[];
     deliveryCharges: ShopCheckoutConfig;
@@ -24,7 +26,7 @@ const form = useForm({
     area: '',
     address: '',
     notes: '',
-    payment_method: 'cod' as const,
+    payment_method: 'cod' as PaymentMethod,
 });
 
 const deliveryCharge = computed(() => {
@@ -50,6 +52,12 @@ const deliveryNote = computed(() => {
         ? '(Inside Dhaka)'
         : '(Outside Dhaka)';
 });
+
+const submitLabel = computed(() =>
+    form.payment_method === 'sslcommerz'
+        ? 'Proceed to Payment'
+        : 'Place Order',
+);
 
 function handleIncrement(productId: number): void {
     const item = cart.value.find((i) => i.productId === productId);
@@ -79,7 +87,7 @@ function handleSubmit(): void {
         return;
     }
 
-    form.post('/checkout', {
+    form.post(shop.checkout.store.url(), {
         preserveScroll: true,
         onError: () => {
             showToast('Please complete the highlighted fields');
@@ -92,7 +100,7 @@ function handleSubmit(): void {
     <Head title="Checkout">
         <meta
             name="description"
-            content="Secure checkout with Cash on Delivery. Delivery across Bangladesh."
+            content="Secure checkout with Cash on Delivery or SSLCommerz online payment. Delivery across Bangladesh."
         />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -344,35 +352,95 @@ function handleSubmit(): void {
                             Payment Method
                         </h2>
                         <p class="mt-1 text-sm text-gray-500">
-                            Pay with cash when your order arrives.
+                            Choose how you would like to pay for your order.
                         </p>
 
-                        <div
-                            class="mt-5 flex items-start gap-3 rounded-xl border-2 border-shop-primary-600 bg-shop-primary-50 p-4"
-                        >
-                            <svg
-                                class="mt-0.5 h-6 w-6 shrink-0 text-shop-primary-600"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                stroke-width="2"
+                        <div class="mt-5 space-y-3">
+                            <label
+                                class="flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition"
+                                :class="
+                                    form.payment_method === 'cod'
+                                        ? 'border-shop-primary-600 bg-shop-primary-50'
+                                        : 'border-gray-200 hover:border-gray-300'
+                                "
                             >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2h2m2-6h10a2 2 0 012 2v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6a2 2 0 012-2zm7 5a2 2 0 11-4 0 2 2 0 014 0z"
+                                <input
+                                    v-model="form.payment_method"
+                                    type="radio"
+                                    name="payment_method"
+                                    value="cod"
+                                    class="mt-1 h-4 w-4 border-gray-300 text-shop-primary-600 focus:ring-shop-primary-600"
                                 />
-                            </svg>
-                            <div>
-                                <p class="text-sm font-semibold text-gray-900">
-                                    Cash on Delivery
-                                </p>
-                                <p class="mt-1 text-sm text-gray-500">
-                                    No online payment required. Pay the delivery
-                                    agent in cash when you receive your order.
-                                </p>
-                            </div>
+                                <svg
+                                    class="mt-0.5 h-6 w-6 shrink-0 text-shop-primary-600"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2h2m2-6h10a2 2 0 012 2v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6a2 2 0 012-2zm7 5a2 2 0 11-4 0 2 2 0 014 0z"
+                                    />
+                                </svg>
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-900">
+                                        Cash on Delivery
+                                    </p>
+                                    <p class="mt-1 text-sm text-gray-500">
+                                        Pay the delivery agent in cash when you
+                                        receive your order.
+                                    </p>
+                                </div>
+                            </label>
+
+                            <label
+                                class="flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition"
+                                :class="
+                                    form.payment_method === 'sslcommerz'
+                                        ? 'border-shop-primary-600 bg-shop-primary-50'
+                                        : 'border-gray-200 hover:border-gray-300'
+                                "
+                            >
+                                <input
+                                    v-model="form.payment_method"
+                                    type="radio"
+                                    name="payment_method"
+                                    value="sslcommerz"
+                                    class="mt-1 h-4 w-4 border-gray-300 text-shop-primary-600 focus:ring-shop-primary-600"
+                                />
+                                <svg
+                                    class="mt-0.5 h-6 w-6 shrink-0 text-shop-primary-600"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+                                    />
+                                </svg>
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-900">
+                                        Pay Online (SSLCommerz)
+                                    </p>
+                                    <p class="mt-1 text-sm text-gray-500">
+                                        Pay securely with bKash, Nagad, cards,
+                                        or mobile banking via SSLCommerz.
+                                    </p>
+                                </div>
+                            </label>
                         </div>
+
+                        <p
+                            v-show="form.errors.payment_method"
+                            class="mt-3 text-sm text-red-600"
+                        >
+                            {{ form.errors.payment_method }}
+                        </p>
                     </section>
                 </div>
 
@@ -385,6 +453,7 @@ function handleSubmit(): void {
                             :delivery-note="deliveryNote"
                             :is-empty="cart.length === 0"
                             :processing="form.processing"
+                            :submit-label="submitLabel"
                             @increment="handleIncrement"
                             @decrement="handleDecrement"
                             @remove="handleRemove"

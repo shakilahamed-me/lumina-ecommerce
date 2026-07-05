@@ -89,6 +89,14 @@ class OrderFactory extends Factory
         ]);
     }
 
+    public function sslcommerz(): static
+    {
+        return $this->state(fn (): array => [
+            'payment_method' => 'sslcommerz',
+            'payment_status' => 'pending',
+        ]);
+    }
+
     private function generateOrderNumber(): string
     {
         $year = now()->format('Y');

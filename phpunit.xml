@@ -32,5 +32,9 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="SSLC_SANDBOX" value="true"/>
+        <env name="SSLC_STORE_ID" value="test_store_id"/>
+        <env name="SSLC_STORE_PASSWORD" value="test_store_password"/>
+        <env name="SSLC_STORE_CURRENCY" value="BDT"/>
     </php>
 </phpunit>
