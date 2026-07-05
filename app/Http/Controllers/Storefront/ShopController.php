@@ -183,7 +183,7 @@ class ShopController extends Controller
             'rating' => round((float) ($product->reviews_avg_rating ?? 0), 1),
             'reviews' => (int) $product->reviews_count,
             'inStock' => $product->stock_status === 'in_stock',
-            'category' => $product->category->name,
+            'category' => $product->category?->name ?? '',
             'tag' => $product->is_best_seller ? 'Best Seller' : ($product->is_featured ? 'New' : null),
             'sold' => $product->sold_count,
         ];

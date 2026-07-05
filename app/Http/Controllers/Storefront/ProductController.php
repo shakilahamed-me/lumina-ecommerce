@@ -79,8 +79,10 @@ class ProductController extends Controller
             'id' => $product->id,
             'slug' => $product->slug,
             'name' => $product->name,
-            'category' => $product->category->name,
-            'categoryHref' => route('shop.index', ['category' => $product->category->name]),
+            'category' => $product->category?->name ?? '',
+            'categoryHref' => $product->category
+                ? route('shop.index', ['category' => $product->category->name])
+                : route('shop.index'),
             'price' => (float) $product->price,
             'oldPrice' => $product->compare_at_price !== null
                 ? (float) $product->compare_at_price

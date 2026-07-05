@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Category;
+use App\Models\Product;
 use Database\Seeders\DatabaseSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -111,5 +113,24 @@ test('shop index sorts by price ascending', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('filters.sort', 'price-asc')
+        );
+});
+
+test('shop index handles products with soft deleted category', function () {
+    $category = Category::factory()->create();
+    $product = Product::factory()->create([
+        'category_id' => $category->id,
+        'is_active' => true,
+    ]);
+
+    $category->delete();
+
+    $this->get(route('shop.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('products', fn ($products) => collect($products)
+                ->contains(fn (array $catalogProduct): bool => $catalogProduct['id'] === $product->id
+                    && $catalogProduct['category'] === '')
+            )
         );
 });
