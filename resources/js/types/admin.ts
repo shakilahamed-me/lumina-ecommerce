@@ -171,6 +171,29 @@ export type AdminOrderFilters = {
     payment_status: string;
 };
 
+export type AdminWishlistListItem = {
+    id: number;
+    user: {
+        id: number;
+        name: string;
+        email: string;
+    };
+    product: {
+        id: number;
+        name: string;
+        slug: string;
+        price: number;
+        stock_status: StockStatus;
+        is_active: boolean;
+        image: string | null;
+    };
+    created_at: string;
+};
+
+export type AdminWishlistFilters = {
+    search: string;
+};
+
 export type OrderUpdateFormData = {
     status: OrderStatus;
     payment_status: PaymentStatus;
