@@ -10,6 +10,7 @@ const {
     deliveryNote,
     isEmpty,
     processing = false,
+    submitLabel = 'Place Order',
 } = defineProps<{
     items: ShopCartItem[];
     subtotal: number;
@@ -17,6 +18,7 @@ const {
     deliveryNote: string;
     isEmpty: boolean;
     processing?: boolean;
+    submitLabel?: string;
 }>();
 
 const emit = defineEmits<{
@@ -227,7 +229,7 @@ function toggleSummary(): void {
                     class="w-full rounded-lg bg-shop-primary-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-shop-primary-700 focus:ring-2 focus:ring-shop-primary-600 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     :disabled="isEmpty || processing"
                 >
-                    {{ processing ? 'Placing order…' : 'Place Order' }}
+                    {{ processing ? 'Processing…' : submitLabel }}
                 </button>
                 <p
                     class="mt-3 flex items-center justify-center gap-1.5 text-xs text-gray-400"
