@@ -106,7 +106,17 @@ setLayoutProps({
                 <CardContent class="grid gap-4">
                     <div class="grid gap-1">
                         <p class="text-sm text-muted-foreground">Category</p>
-                        <p class="font-medium">{{ product.category.name }}</p>
+                        <div class="flex items-center gap-2">
+                            <p class="font-medium">
+                                {{ product.category.name }}
+                            </p>
+                            <Badge
+                                v-if="product.category.is_deleted"
+                                variant="secondary"
+                            >
+                                Deleted
+                            </Badge>
+                        </div>
                     </div>
 
                     <div class="grid gap-1">

@@ -288,6 +288,47 @@ test('product slug is generated from name when omitted', function () {
     ]);
 });
 
+test('admins can view products with a soft deleted category', function () {
+    $admin = User::factory()->admin()->create();
+    $category = Category::factory()->create(['name' => 'Archived Category']);
+    $product = Product::factory()->for($category)->create();
+    $category->delete();
+
+    $this->actingAs($admin)
+        ->get(route('admin.products.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/products/Index')
+            ->has('products', 1)
+            ->where('products.0.id', $product->id)
+            ->where('products.0.category.id', $category->id)
+            ->where('products.0.category.name', 'Archived Category')
+            ->where('products.0.category.is_deleted', true)
+        );
+
+    $this->actingAs($admin)
+        ->get(route('admin.products.show', $product))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/products/Show')
+            ->where('product.category.id', $category->id)
+            ->where('product.category.name', 'Archived Category')
+            ->where('product.category.is_deleted', true)
+        );
+
+    $this->actingAs($admin)
+        ->get(route('admin.products.edit', $product))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/products/Edit')
+            ->where('product.category_id', $category->id)
+            ->has('categories', 1)
+            ->where('categories.0.id', $category->id)
+            ->where('categories.0.name', 'Archived Category (Deleted)')
+            ->where('categories.0.is_deleted', true)
+        );
+});
+
 test('product slug must be unique', function () {
     $admin = User::factory()->admin()->create();
     $category = Category::factory()->create();

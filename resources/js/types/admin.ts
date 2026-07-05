@@ -5,6 +5,7 @@ export type ImageSource = CategoryImageSource;
 export type AdminCategoryOption = {
     id: number;
     name: string;
+    is_deleted?: boolean;
 };
 
 export type AdminCategory = {
