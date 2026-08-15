@@ -19,16 +19,6 @@ type Props = {
 
 const props = defineProps<Props>();
 
-defineOptions({
-    layout: {
-        breadcrumbs: [
-            {
-                title: 'Security settings',
-                href: edit(),
-            },
-        ],
-    },
-});
 </script>
 
 <template>
@@ -44,7 +34,7 @@ defineOptions({
         />
 
         <Form
-            v-bind="SecurityController.update.form()"
+            v-bind="SecurityController.update()"
             :options="{
                 preserveScroll: true,
             }"

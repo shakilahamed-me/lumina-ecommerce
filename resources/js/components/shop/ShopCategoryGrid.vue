@@ -20,7 +20,7 @@ defineProps<{
                     </p>
                 </div>
                 <a
-                    :href="shop.index()"
+                    :href="shop.index.url()"
                     class="hidden items-center gap-1 text-sm font-medium text-shop-primary-600 hover:text-shop-primary-700 sm:inline-flex"
                 >
                     All categories
@@ -41,16 +41,16 @@ defineProps<{
             </div>
 
             <div
-                class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-6"
+                class="grid grid-cols-3 gap-6 sm:grid-cols-4 md:gap-8 lg:grid-cols-6"
             >
                 <a
                     v-for="category in categories"
                     :key="category.name"
                     :href="category.href"
-                    class="group overflow-hidden rounded-xl border border-gray-200 bg-white transition duration-300 ease-out hover:-translate-y-1 hover:border-shop-primary-600 hover:shadow-xl"
+                    class="group flex flex-col items-center gap-3 transition duration-300 ease-out hover:-translate-y-1"
                 >
                     <div
-                        class="relative aspect-square overflow-hidden bg-gray-100"
+                        class="relative flex aspect-square w-full max-w-[140px] items-center justify-center overflow-hidden rounded-full border border-gray-100 bg-gray-50 shadow-sm transition duration-300 group-hover:border-shop-primary-200 group-hover:shadow-md"
                     >
                         <img
                             :src="category.img"
@@ -59,7 +59,7 @@ defineProps<{
                             class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-110"
                         />
                         <div
-                            class="pointer-events-none absolute inset-0 flex items-end justify-end bg-gradient-to-t from-black/45 via-black/5 to-transparent p-2 opacity-0 transition duration-300 group-hover:opacity-100"
+                            class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition duration-300 group-hover:opacity-100"
                         >
                             <span
                                 class="inline-flex h-8 w-8 translate-y-1 items-center justify-center rounded-full bg-white text-shop-primary-600 shadow transition duration-300 group-hover:translate-y-0"

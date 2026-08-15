@@ -11,7 +11,6 @@ import {
 } from '@lucide/vue';
 import DashboardRevenueChart from '@/components/admin/DashboardRevenueChart.vue';
 import DashboardStatCard from '@/components/admin/DashboardStatCard.vue';
-import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -112,10 +111,16 @@ function breakdownPercent(count: number, total: number): number {
     <div
         class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4"
     >
-        <Heading
-            title="Dashboard"
-            description="Store performance and operational overview"
-        />
+        <!-- Premium Welcome Header -->
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 p-8 text-white shadow-lg mb-4">
+            <div class="relative z-10">
+                <h1 class="text-3xl font-bold tracking-tight">Welcome back, Admin! 👋</h1>
+                <p class="mt-2 text-teal-100 max-w-2xl text-lg">Here's your store performance and operational overview for today. You're doing great!</p>
+            </div>
+            <!-- Decorative background elements -->
+            <div class="absolute -right-10 -top-24 size-96 rounded-full bg-white/10 blur-3xl" aria-hidden="true"></div>
+            <div class="absolute right-32 -bottom-24 size-72 rounded-full bg-teal-400/20 blur-2xl" aria-hidden="true"></div>
+        </div>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <DashboardStatCard

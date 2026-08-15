@@ -145,6 +145,7 @@ class OrderController extends Controller
             'notes' => $order->notes,
             'subtotal' => (float) $order->subtotal,
             'delivery_charge' => (float) $order->delivery_charge,
+            'discount_amount' => (float) ($order->discount_amount ?? 0),
             'customer' => $order->user ? [
                 'id' => $order->user->id,
                 'name' => $order->user->name,

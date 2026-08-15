@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use Illuminate\Support\Facades\DB;
@@ -99,10 +100,26 @@ class OrderService
             fn (array $item): float => $item['price'] * $item['qty'],
         );
 
-        $deliveryCharge = $this->deliveryChargeForDistrict($shipping['district']);
-        $total = $subtotal + $deliveryCharge;
+        $couponCode = session('coupon');
+        $coupon = $couponCode ? Coupon::where('code', $couponCode)->where('is_active', true)->first() : null;
+        $discountAmount = 0;
 
-        return DB::transaction(function () use ($shipping, $items, $subtotal, $deliveryCharge, $total, $paymentMethod, $statusNote): Order {
+        if ($coupon && (!$coupon->min_order_amount || $subtotal >= $coupon->min_order_amount)) {
+            if ($coupon->type === 'flat') {
+                $discountAmount = (float) $coupon->value;
+            } else {
+                $discountAmount = $subtotal * ((float) $coupon->value / 100);
+            }
+            // Ensure discount doesn't exceed subtotal
+            $discountAmount = min($discountAmount, $subtotal);
+        } else {
+            $coupon = null; // Invalidate if min_order_amount not met
+        }
+
+        $deliveryCharge = $this->deliveryChargeForDistrict($shipping['district']);
+        $total = $subtotal - $discountAmount + $deliveryCharge;
+
+        return DB::transaction(function () use ($shipping, $items, $subtotal, $deliveryCharge, $discountAmount, $coupon, $total, $paymentMethod, $statusNote): Order {
             $order = Order::create([
                 'order_number' => $this->generateOrderNumber(),
                 'user_id' => auth()->id(),
@@ -115,6 +132,8 @@ class OrderService
                 'notes' => $shipping['notes'] ?? null,
                 'subtotal' => $subtotal,
                 'delivery_charge' => $deliveryCharge,
+                'coupon_id' => $coupon?->id,
+                'discount_amount' => $discountAmount,
                 'total' => $total,
                 'payment_method' => $paymentMethod,
                 'payment_status' => 'pending',
@@ -141,7 +160,12 @@ class OrderService
                 'changed_by' => auth()->id(),
             ]);
 
+            if ($coupon) {
+                $coupon->increment('used_count');
+            }
+
             $this->cartService->clear();
+            session()->forget('coupon');
 
             return $order;
         });

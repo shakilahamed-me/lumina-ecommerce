@@ -50,7 +50,7 @@ const { id, title, description, products, background = 'white' } =
             </div>
 
             <div
-                class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4"
+                class="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-4 lg:grid-cols-4"
             >
                 <ShopProductCard
                     v-for="product in products"

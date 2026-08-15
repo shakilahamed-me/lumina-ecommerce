@@ -156,6 +156,8 @@ export type AdminOrder = AdminOrderListItem & {
     notes: string | null;
     subtotal: number;
     delivery_charge: number;
+    discount_amount: number;
+    placed_at: string | null;
     customer: {
         id: number;
         name: string;

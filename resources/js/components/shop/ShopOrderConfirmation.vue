@@ -66,12 +66,12 @@ const { orderNumber, total, paymentLabel } = defineProps<{
             >
                 Continue Shopping
             </Link>
-            <button
-                type="button"
+            <Link
+                href="/customer/dashboard"
                 class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
             >
                 View Order
-            </button>
+            </Link>
         </div>
     </div>
 </template>

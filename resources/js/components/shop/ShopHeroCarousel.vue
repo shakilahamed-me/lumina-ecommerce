@@ -55,8 +55,34 @@ function onTouchEnd(event: TouchEvent): void {
                 <img
                     :src="slide.src"
                     :alt="slide.alt"
-                    class="h-full w-full object-cover"
+                    class="h-full w-full object-cover transition-transform duration-[10s] ease-out"
+                    :class="{ 'scale-110': current === index, 'scale-100': current !== index }"
                 />
+                
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                    <h2 
+                        class="text-4xl sm:text-5xl lg:text-7xl font-black text-white tracking-tight drop-shadow-xl translate-y-8 opacity-0 transition-all duration-1000 delay-300" 
+                        :class="{ 'translate-y-0 opacity-100': current === index }"
+                    >
+                        {{ slide.alt }}
+                    </h2>
+                    <p 
+                        class="mt-6 text-lg sm:text-xl text-white/90 drop-shadow-md max-w-2xl translate-y-8 opacity-0 transition-all duration-1000 delay-500" 
+                        :class="{ 'translate-y-0 opacity-100': current === index }"
+                    >
+                        Experience the premium way to shop online. Discover curated products with a seamless experience on Lumina.
+                    </p>
+                    <div 
+                        class="mt-8 translate-y-8 opacity-0 transition-all duration-1000 delay-700"
+                        :class="{ 'translate-y-0 opacity-100': current === index }"
+                    >
+                        <a href="/shop" class="rounded-full bg-white text-gray-900 px-8 py-3.5 text-sm font-bold tracking-wide uppercase hover:bg-shop-primary-600 hover:text-white transition-all shadow-lg hover:shadow-xl">
+                            Shop Now
+                        </a>
+                    </div>
+                </div>
             </div>
 
             <button

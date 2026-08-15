@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -26,10 +27,16 @@ const sidebarNavItems: NavItem[] = [
 ];
 
 const { isCurrentOrParentUrl } = useCurrentUrl();
+
+const page = usePage();
+const isCustomer = computed(() => page.props.auth?.user?.role === 'customer');
 </script>
 
 <template>
-    <div class="px-4 py-6">
+    <div v-if="isCustomer">
+        <slot />
+    </div>
+    <div v-else class="px-4 py-6">
         <Heading
             title="Settings"
             description="Manage your profile and account settings"

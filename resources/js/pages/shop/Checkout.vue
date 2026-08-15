@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ShopCheckoutSummary from '@/components/shop/ShopCheckoutSummary.vue';
 import ShopPageBreadcrumb from '@/components/shop/ShopPageBreadcrumb.vue';
@@ -8,7 +8,7 @@ import { useShopUi } from '@/composables/shop/useShopUi';
 import type { ShopCheckoutConfig } from '@/types/shop';
 import shop from '@/routes/shop';
 
-type PaymentMethod = 'cod' | 'sslcommerz';
+type PaymentMethod = 'cod' | 'stripe';
 
 const { districts, deliveryCharges } = defineProps<{
     districts: string[];
@@ -18,10 +18,13 @@ const { districts, deliveryCharges } = defineProps<{
 const { cart, cartSubtotal, updateQty, removeItem } = useShopCart();
 const { showToast } = useShopUi();
 
+const page = usePage();
+const user = page.props.auth?.user;
+
 const form = useForm({
-    customer_name: '',
-    phone: '',
-    email: '',
+    customer_name: user?.name || '',
+    phone: user?.phone || '',
+    email: user?.email || '',
     district: '',
     area: '',
     address: '',
@@ -54,7 +57,7 @@ const deliveryNote = computed(() => {
 });
 
 const submitLabel = computed(() =>
-    form.payment_method === 'sslcommerz'
+    form.payment_method === 'stripe'
         ? 'Proceed to Payment'
         : 'Place Order',
 );
@@ -82,12 +85,18 @@ function handleRemove(productId: number): void {
 }
 
 function handleSubmit(): void {
+    if (!user) {
+        showToast('Please log in to place your order');
+        window.location.href = '/login';
+        return;
+    }
+
     if (cart.value.length === 0) {
         showToast('Your cart is empty');
         return;
     }
 
-    form.post(shop.checkout.store.url(), {
+    form.post('/checkout', {
         preserveScroll: true,
         onError: () => {
             showToast('Please complete the highlighted fields');
@@ -129,6 +138,23 @@ function handleSubmit(): void {
                 @submit.prevent="handleSubmit"
             >
                 <div class="space-y-6 lg:col-span-2">
+                    <!-- Login Prompt for Guests -->
+                    <div
+                        v-if="!user"
+                        class="rounded-xl border border-shop-primary-200 bg-shop-primary-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    >
+                        <div>
+                            <h3 class="text-sm font-medium text-shop-primary-900">Already have an account?</h3>
+                            <p class="text-sm text-shop-primary-700">Log in for a faster checkout experience.</p>
+                        </div>
+                        <a
+                            href="/login"
+                            class="inline-flex justify-center rounded-lg bg-shop-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-shop-primary-700 focus:ring-2 focus:ring-shop-primary-500 focus:ring-offset-2"
+                        >
+                            Log in
+                        </a>
+                    </div>
+
                     <section
                         class="rounded-xl border border-gray-200 bg-white p-5 md:p-6"
                     >
@@ -398,7 +424,7 @@ function handleSubmit(): void {
                             <label
                                 class="flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition"
                                 :class="
-                                    form.payment_method === 'sslcommerz'
+                                    form.payment_method === 'stripe'
                                         ? 'border-shop-primary-600 bg-shop-primary-50'
                                         : 'border-gray-200 hover:border-gray-300'
                                 "
@@ -407,7 +433,7 @@ function handleSubmit(): void {
                                     v-model="form.payment_method"
                                     type="radio"
                                     name="payment_method"
-                                    value="sslcommerz"
+                                    value="stripe"
                                     class="mt-1 h-4 w-4 border-gray-300 text-shop-primary-600 focus:ring-shop-primary-600"
                                 />
                                 <svg
@@ -425,11 +451,10 @@ function handleSubmit(): void {
                                 </svg>
                                 <div>
                                     <p class="text-sm font-semibold text-gray-900">
-                                        Pay Online (SSLCommerz)
+                                        Pay Online (Stripe)
                                     </p>
                                     <p class="mt-1 text-sm text-gray-500">
-                                        Pay securely with bKash, Nagad, cards,
-                                        or mobile banking via SSLCommerz.
+                                        Pay securely with your credit/debit card via Stripe.
                                     </p>
                                 </div>
                             </label>

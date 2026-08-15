@@ -75,7 +75,7 @@ const { products, total, hasActiveFilters, clearFilters } = useShopCatalog();
 
                 <div
                     v-if="products.length > 0"
-                    class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 lg:grid-cols-3 xl:grid-cols-4"
+                    class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-4 lg:grid-cols-3 xl:grid-cols-4"
                 >
                     <ShopProductCard
                         v-for="product in products"

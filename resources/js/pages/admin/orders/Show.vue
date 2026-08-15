@@ -351,6 +351,10 @@ function printInvoice(): void {
                                     <td colspan="3" class="px-5 py-2.5 text-right text-xs text-muted-foreground">Delivery charge</td>
                                     <td class="px-5 py-2.5 text-right text-sm font-medium">{{ formatTaka(order.delivery_charge) }}</td>
                                 </tr>
+                                <tr v-if="order.discount_amount > 0" class="bg-slate-50 dark:bg-slate-900/30">
+                                    <td colspan="3" class="px-5 py-2.5 text-right text-xs text-green-600">Coupon discount</td>
+                                    <td class="px-5 py-2.5 text-right text-sm font-medium text-green-600">-{{ formatTaka(order.discount_amount) }}</td>
+                                </tr>
                                 <tr class="bg-indigo-600">
                                     <td colspan="3" class="px-5 py-3.5 text-right text-sm font-bold text-indigo-100">Order total</td>
                                     <td class="px-5 py-3.5 text-right text-base font-extrabold text-white">{{ formatTaka(order.total) }}</td>
@@ -517,6 +521,10 @@ function printInvoice(): void {
                             <span class="text-muted-foreground">Delivery charge</span>
                             <span>{{ formatTaka(order.delivery_charge) }}</span>
                         </div>
+                        <div v-if="order.discount_amount > 0" class="flex items-center justify-between text-green-600">
+                            <span class="text-muted-foreground">Coupon discount</span>
+                            <span class="font-medium">-{{ formatTaka(order.discount_amount) }}</span>
+                        </div>
                         <div class="flex items-center justify-between rounded-xl bg-emerald-600 px-4 py-3 text-white">
                             <span class="font-semibold">Total</span>
                             <span class="text-lg font-extrabold">{{ formatTaka(order.total) }}</span>
@@ -641,6 +649,10 @@ function printInvoice(): void {
                 <tr class="invoice-subtotal-row">
                     <td colspan="4" class="text-right">Delivery Charge</td>
                     <td class="text-right">{{ formatTaka(order.delivery_charge) }}</td>
+                </tr>
+                <tr v-if="order.discount_amount > 0" class="invoice-subtotal-row text-green-600">
+                    <td colspan="4" class="text-right">Coupon Discount</td>
+                    <td class="text-right">-{{ formatTaka(order.discount_amount) }}</td>
                 </tr>
                 <tr class="invoice-total-row">
                     <td colspan="4" class="text-right">Grand Total</td>

@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue';
 import { formatTaka } from '@/lib/shop/currency';
 import type { ShopCartItem } from '@/types/shop';
+import { usePage, router } from '@inertiajs/vue3';
+import shop from '@/routes/shop';
 
 const {
     items,
@@ -33,7 +35,30 @@ const itemCount = computed(() =>
     items.reduce((sum, item) => sum + item.qty, 0),
 );
 
-const grandTotal = computed(() => subtotal + deliveryCharge);
+const page = usePage();
+const coupon = computed(() => page.props.coupon as any);
+
+const discountAmount = computed(() => {
+    if (!coupon.value) return 0;
+    if (coupon.value.type === 'flat') {
+        return coupon.value.value;
+    }
+    return (subtotal * coupon.value.value) / 100;
+});
+
+const grandTotal = computed(() => subtotal - discountAmount.value + deliveryCharge);
+
+const couponCode = ref('');
+
+function applyCoupon(): void {
+    if (!couponCode.value.trim()) return;
+    router.post(shop.coupon.apply().url, { code: couponCode.value }, { preserveScroll: true });
+}
+
+function removeCoupon(): void {
+    router.post(shop.coupon.remove().url, {}, { preserveScroll: true });
+    couponCode.value = '';
+}
 
 function toggleSummary(): void {
     if (window.innerWidth >= 1024) {
@@ -213,6 +238,11 @@ function toggleSummary(): void {
                         formatTaka(deliveryCharge)
                     }}</span>
                 </div>
+                <!-- Coupon applied -->
+                <div v-if="coupon" class="flex items-center justify-between rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
+                    <span class="font-medium">🎟 {{ coupon.code }} (-{{ formatTaka(discountAmount) }})</span>
+                    <button type="button" @click="removeCoupon" class="text-xs text-red-500 hover:underline">Remove</button>
+                </div>
                 <div
                     class="mt-2 flex justify-between border-t border-gray-100 pt-3 text-base"
                 >
@@ -223,7 +253,26 @@ function toggleSummary(): void {
                 </div>
             </div>
 
-            <div class="px-5 pb-5">
+            <!-- Coupon input (shown only when no coupon applied) -->
+            <div v-if="!coupon" class="border-t border-gray-100 px-5 pt-4 pb-2">
+                <p class="mb-2 text-xs font-semibold text-gray-500 uppercase tracking-wide">Have a coupon?</p>
+                <div class="flex gap-2">
+                    <input
+                        v-model="couponCode"
+                        type="text"
+                        placeholder="Enter coupon code"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-shop-primary-600 focus:outline-none focus:ring-1 focus:ring-shop-primary-600"
+                        @keydown.enter.prevent="applyCoupon"
+                    />
+                    <button
+                        type="button"
+                        @click="applyCoupon"
+                        class="shrink-0 rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-700 transition"
+                    >Apply</button>
+                </div>
+            </div>
+
+            <div class="px-5 pb-5 pt-3">
                 <button
                     type="submit"
                     class="w-full rounded-lg bg-shop-primary-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-shop-primary-700 focus:ring-2 focus:ring-shop-primary-600 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"

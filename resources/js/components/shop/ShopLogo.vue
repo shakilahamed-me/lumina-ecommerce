@@ -11,7 +11,7 @@ const { variant = 'light' } = defineProps<{
     <Link
         :href="home()"
         class="flex items-center gap-2"
-        aria-label="ShopEase home"
+        aria-label="Lumina home"
     >
         <span
             class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-shop-primary-600 text-white"
@@ -31,10 +31,10 @@ const { variant = 'light' } = defineProps<{
             </svg>
         </span>
         <span
-            class="text-xl font-bold"
+            class="text-2xl font-black tracking-tight"
             :class="variant === 'dark' ? 'text-white' : 'text-gray-900'"
         >
-            Shop<span class="text-shop-primary-600">Ease</span>
+            Lumi<span class="text-primary">na</span>
         </span>
     </Link>
 </template>

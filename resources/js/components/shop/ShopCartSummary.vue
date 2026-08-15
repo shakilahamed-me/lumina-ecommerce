@@ -3,10 +3,34 @@ import { Link } from '@inertiajs/vue3';
 import { formatTaka } from '@/lib/shop/currency';
 import shop from '@/routes/shop';
 
+import { router, usePage } from '@inertiajs/vue3';
+import { ref, computed } from 'vue';
+
 const { itemCount, subtotal } = defineProps<{
     itemCount: number;
     subtotal: number;
 }>();
+
+const page = usePage();
+const coupon = computed(() => page.props.coupon as any);
+const couponCode = ref('');
+
+const applyCoupon = () => {
+    if (!couponCode.value) return;
+    router.post(shop.coupon.apply().url, { code: couponCode.value }, { preserveScroll: true });
+};
+
+const removeCoupon = () => {
+    router.post(shop.coupon.remove().url, {}, { preserveScroll: true });
+};
+
+const discountAmount = computed(() => {
+    if (!coupon.value) return 0;
+    if (coupon.value.type === 'flat') {
+        return coupon.value.value;
+    }
+    return (subtotal * coupon.value.value) / 100;
+});
 </script>
 
 <template>
@@ -27,13 +51,24 @@ const { itemCount, subtotal } = defineProps<{
                 <span class="text-gray-500">Delivery</span>
                 <span class="text-gray-400">Calculated at checkout</span>
             </div>
+            <div v-if="coupon" class="flex justify-between text-green-600">
+                <span>Discount ({{ coupon.code }}) <button @click="removeCoupon" class="text-xs text-red-500 hover:underline">Remove</button></span>
+                <span>-{{ formatTaka(discountAmount) }}</span>
+            </div>
             <div
                 class="mt-2 flex justify-between border-t border-gray-100 pt-3 text-base"
             >
                 <span class="font-semibold text-gray-900">Estimated total</span>
                 <span class="font-bold text-shop-primary-600">{{
-                    formatTaka(subtotal)
+                    formatTaka(subtotal - discountAmount)
                 }}</span>
+            </div>
+        </div>
+
+        <div class="mt-4 border-t border-gray-100 pt-4" v-if="!coupon">
+            <div class="flex gap-2">
+                <input v-model="couponCode" type="text" placeholder="Coupon code" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-shop-primary-600 focus:outline-none focus:ring-1 focus:ring-shop-primary-600" />
+                <button @click="applyCoupon" class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">Apply</button>
             </div>
         </div>
         <Link

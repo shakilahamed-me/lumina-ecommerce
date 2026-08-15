@@ -1,11 +1,11 @@
 @theme {
     --font-shop:
-        'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+        'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
         sans-serif;
 
-    --color-shop-primary-50: #eff6ff;
-    --color-shop-primary-600: #2563eb;
-    --color-shop-primary-700: #1d4ed8;
+    --color-shop-primary-50: #f0fdfa;
+    --color-shop-primary-600: #0d9488;
+    --color-shop-primary-700: #0f766e;
     --color-shop-accent-500: #f59e0b;
     --color-shop-accent-600: #d97706;
 }

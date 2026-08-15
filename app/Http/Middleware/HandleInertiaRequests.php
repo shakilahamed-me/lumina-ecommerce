@@ -62,6 +62,20 @@ class HandleInertiaRequests extends Middleware
                     ? $this->wishlistService->items()
                     : [],
             ],
+            'coupon' => function () use ($request) {
+                $code = $request->session()->get('coupon');
+                if (! $code) {
+                    return null;
+                }
+
+                return \App\Models\Coupon::where('code', $code)
+                    ->where('is_active', true)
+                    ->first(['code', 'type', 'value', 'min_order_amount']);
+            },
+            'flash' => fn () => [
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+            ],
         ];
     }
 }

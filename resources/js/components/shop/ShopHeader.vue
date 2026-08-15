@@ -22,6 +22,12 @@ const isWishlistPage = computed(() => page.component === 'shop/Wishlist');
 const isCheckoutPage = computed(() => page.component === 'shop/Checkout');
 const showMobileSearch = ref(false);
 
+const accountUrl = computed(() => {
+    const user = page.props.auth?.user;
+    if (!user) return '/login';
+    return user.role === 'admin' ? '/dashboard' : '/customer/dashboard';
+});
+
 function toggleMobileSearch(): void {
     showMobileSearch.value = !showMobileSearch.value;
 }
@@ -37,7 +43,7 @@ function handleSearchInput(event: Event): void {
 
 <template>
     <header
-        class="sticky top-0 z-50 border-b border-gray-200 bg-white/95 backdrop-blur"
+        class="sticky top-0 z-50 border-b border-gray-100/50 bg-white/70 backdrop-blur-lg shadow-sm transition-all duration-300"
     >
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex h-16 items-center justify-between gap-4">
@@ -162,8 +168,19 @@ function handleSearchInput(event: Event): void {
                             />
                         </svg>
                     </button>
-                    <a
-                        href="#"
+                    <Link
+                        v-if="page.props.auth?.user"
+                        :href="accountUrl"
+                        class="hidden h-10 items-center justify-center rounded-full bg-shop-primary-50 px-3 text-sm font-medium text-shop-primary-800 transition hover:bg-shop-primary-100 focus:ring-2 focus:ring-shop-primary-600 focus:outline-none sm:inline-flex gap-2 border border-shop-primary-200"
+                    >
+                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-shop-primary-600 text-xs font-bold text-white">
+                            {{ page.props.auth.user.name.charAt(0).toUpperCase() }}
+                        </span>
+                        <span class="max-w-[100px] truncate">{{ page.props.auth.user.name.split(' ')[0] }}</span>
+                    </Link>
+                    <Link
+                        v-else
+                        :href="accountUrl"
                         aria-label="Account"
                         class="hidden h-11 w-11 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100 focus:ring-2 focus:ring-shop-primary-600 focus:outline-none sm:inline-flex"
                     >
@@ -180,7 +197,7 @@ function handleSearchInput(event: Event): void {
                                 d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                             />
                         </svg>
-                    </a>
+                    </Link>
                     <Link
                         :href="shop.wishlist()"
                         :aria-label="`Wishlist, ${wishCount} items`"

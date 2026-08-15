@@ -1,120 +1,79 @@
+<script setup lang="ts">
+import { ShieldCheck, Truck, Banknote, BadgeCheck } from '@lucide/vue';
+</script>
+
 <template>
     <section
-        class="border-b border-gray-200 bg-white"
+        class="relative overflow-hidden bg-white py-10"
         aria-label="Why shop with us"
     >
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div
-                class="grid grid-cols-2 gap-4 py-6 md:grid-cols-4 md:gap-6"
-            >
-                <div class="flex items-center gap-3">
-                    <span
-                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-shop-primary-50 text-shop-primary-600"
-                    >
-                        <svg
-                            class="h-5 w-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="2"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M9 17a2 2 0 11-4 0 2 2 0 014 0zm10 0a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H3m10 11h2.5a1 1 0 001-.7l1.4-4.2a1 1 0 00-.95-1.3H13"
-                            />
-                        </svg>
-                    </span>
-                    <div>
-                        <p class="text-sm font-semibold text-gray-900">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                
+                <!-- Feature 1 -->
+                <div class="group relative flex items-center gap-4 rounded-2xl bg-slate-50 p-5 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl hover:shadow-shop-primary-900/5 dark:bg-slate-900/50 dark:hover:bg-slate-900">
+                    <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-shop-primary-500/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                    <div class="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-100 transition-transform duration-300 group-hover:scale-110 group-hover:ring-shop-primary-100 dark:bg-slate-800 dark:ring-slate-700">
+                        <Truck class="h-6 w-6 text-shop-primary-600 dark:text-shop-primary-400" />
+                    </div>
+                    <div class="relative">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white transition-colors group-hover:text-shop-primary-700 dark:group-hover:text-shop-primary-400">
                             Nationwide Delivery
-                        </p>
-                        <p class="text-xs text-gray-500">
-                            Inside &amp; outside Dhaka
+                        </h3>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            Fast inside &amp; outside Dhaka
                         </p>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
-                    <span
-                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-shop-primary-50 text-shop-primary-600"
-                    >
-                        <svg
-                            class="h-5 w-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="2"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V6m0 12v-2m0-6c1.11 0 2.08.402 2.599 1M12 18c-1.11 0-2.08-.402-2.599-1"
-                            />
-                        </svg>
-                    </span>
-                    <div>
-                        <p class="text-sm font-semibold text-gray-900">
+
+                <!-- Feature 2 -->
+                <div class="group relative flex items-center gap-4 rounded-2xl bg-slate-50 p-5 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl hover:shadow-emerald-900/5 dark:bg-slate-900/50 dark:hover:bg-slate-900">
+                    <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                    <div class="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-100 transition-transform duration-300 group-hover:scale-110 group-hover:ring-emerald-100 dark:bg-slate-800 dark:ring-slate-700">
+                        <Banknote class="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
+                    </div>
+                    <div class="relative">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white transition-colors group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
                             Cash on Delivery
-                        </p>
-                        <p class="text-xs text-gray-500">
+                        </h3>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             Pay when you receive
                         </p>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
-                    <span
-                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-shop-primary-50 text-shop-primary-600"
-                    >
-                        <svg
-                            class="h-5 w-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="2"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                            />
-                        </svg>
-                    </span>
-                    <div>
-                        <p class="text-sm font-semibold text-gray-900">
+
+                <!-- Feature 3 -->
+                <div class="group relative flex items-center gap-4 rounded-2xl bg-slate-50 p-5 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl hover:shadow-indigo-900/5 dark:bg-slate-900/50 dark:hover:bg-slate-900">
+                    <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-500/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                    <div class="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-100 transition-transform duration-300 group-hover:scale-110 group-hover:ring-indigo-100 dark:bg-slate-800 dark:ring-slate-700">
+                        <ShieldCheck class="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+                    </div>
+                    <div class="relative">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white transition-colors group-hover:text-indigo-700 dark:group-hover:text-indigo-400">
                             Secure Payment
-                        </p>
-                        <p class="text-xs text-gray-500">
+                        </h3>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             SSLCommerz protected
                         </p>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
-                    <span
-                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-shop-primary-50 text-shop-primary-600"
-                    >
-                        <svg
-                            class="h-5 w-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            stroke-width="2"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M18.364 5.636a9 9 0 010 12.728m-3.536-3.536a4 4 0 010-5.656M12 12h.01"
-                            />
-                        </svg>
-                    </span>
-                    <div>
-                        <p class="text-sm font-semibold text-gray-900">
+
+                <!-- Feature 4 -->
+                <div class="group relative flex items-center gap-4 rounded-2xl bg-slate-50 p-5 transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-xl hover:shadow-amber-900/5 dark:bg-slate-900/50 dark:hover:bg-slate-900">
+                    <div class="absolute inset-0 rounded-2xl bg-gradient-to-br from-amber-500/5 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+                    <div class="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-slate-100 transition-transform duration-300 group-hover:scale-110 group-hover:ring-amber-100 dark:bg-slate-800 dark:ring-slate-700">
+                        <BadgeCheck class="h-6 w-6 text-amber-600 dark:text-amber-400" />
+                    </div>
+                    <div class="relative">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white transition-colors group-hover:text-amber-700 dark:group-hover:text-amber-400">
                             Genuine Products
-                        </p>
-                        <p class="text-xs text-gray-500">
-                            Quality guaranteed
+                        </h3>
+                        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            100% Quality guaranteed
                         </p>
                     </div>
                 </div>
+
             </div>
         </div>
     </section>
